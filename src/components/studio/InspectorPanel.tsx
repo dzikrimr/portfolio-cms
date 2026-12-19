@@ -328,7 +328,7 @@ export function InspectorPanel({ data, setData, selection, onSelect }: Inspector
   const meta = titleMap[selection.type];
 
   return (
-    <aside className="w-full lg:w-[370px] xl:w-[400px] shrink-0 border-t lg:border-t-0 lg:border-l border-black/8 bg-white text-[#0A0A0B] flex flex-col lg:h-[calc(100vh-56px)] lg:sticky lg:top-14">
+    <aside className="w-full lg:w-[370px] xl:w-[400px] shrink-0 border-t lg:border-t-0 lg:border-l border-black/8 bg-white text-[#0A0A0B] flex flex-col lg:h-full lg:overflow-hidden">
       {/* Clean Editorial Header (Exact FigCraft Style) */}
       <div className="px-6 py-5 border-b border-black/8 space-y-3">
         <div className="flex items-start justify-between gap-3">
