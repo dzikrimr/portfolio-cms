@@ -12,8 +12,8 @@ export function VisualEditorShell({ initialData }: { initialData: StudioData }) 
   const { viewport, canvasTheme } = useStudioControls();
 
   return (
-    <div className="flex-1 flex flex-col lg:flex-row lg:h-[calc(100vh-56px)] lg:overflow-hidden">
-      {/* Main Full-Bleed Live Web Canvas — own scroll container so scrollbar sits on the left of the sidebar */}
+    <div className="flex-1 flex flex-col lg:flex-row lg:fixed lg:inset-x-0 lg:top-14 lg:bottom-0 lg:overflow-hidden">
+      {/* Main Full-Bleed Live Web Canvas — own scroll container so scrollbar sits directly left of the sidebar */}
       <div
         className={`flex-1 min-w-0 lg:h-full lg:overflow-y-auto flex flex-col ${
           viewport === "mobile"
