@@ -68,3 +68,36 @@ body {
   background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
   background-size: 20px 20px;
 }
+
+/* True V2 Portfolio Canvas Theme Tokens (no CSS invert) */
+.canvas-light {
+  --cv-canvas: #f7f7f4;
+  --cv-card: #ffffff;
+  --cv-elevated: #f1f1ec;
+  --cv-inverted: #0a0a0b;
+  --cv-ink: #0a0a0b;
+  --cv-ink-sec: #52525b;
+  --cv-ink-muted: #71717a;
+  --cv-ink-inv: #ffffff;
+  --cv-ink-inv-muted: rgba(255, 255, 255, 0.72);
+  --cv-border: rgba(10, 10, 11, 0.09);
+  --cv-border-strong: rgba(10, 10, 11, 0.16);
+  --cv-iphone-bezel: #0a0a0b;
+  --cv-iphone-screen: #ffffff;
+}
+
+.canvas-dark {
+  --cv-canvas: #0a0a0b;
+  --cv-card: #141418;
+  --cv-elevated: #1d1d23;
+  --cv-inverted: #f7f7f4;
+  --cv-ink: #f7f7f4;
+  --cv-ink-sec: #a1a1aa;
+  --cv-ink-muted: #8b8b95;
+  --cv-ink-inv: #0a0a0b;
+  --cv-ink-inv-muted: rgba(10, 10, 11, 0.72);
+  --cv-border: rgba(255, 255, 255, 0.1);
+  --cv-border-strong: rgba(255, 255, 255, 0.2);
+  --cv-iphone-bezel: #18181d;
+  --cv-iphone-screen: #111115;
+}

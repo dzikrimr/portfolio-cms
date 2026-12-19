@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Check, LoaderCircle, Play, Plus, Square, Trash2 } from "lucide-react";
+import { Check, ChevronDown, LoaderCircle, Play, Plus, Square, Trash2 } from "lucide-react";
 import { parseYouTubeMusicUrl } from "@/lib/youtube";
 import { ImageInput } from "@/components/ui/ImageInput";
 import { ImageListInput } from "@/components/ui/ImageListInput";
@@ -134,6 +134,8 @@ export function InspectorPanel({ data, setData, selection, onSelect }: Inspector
   });
   const [legalDraft, setLegalDraft] = useState({ title: "", url: "" });
   const previewIframeRef = useRef<HTMLIFrameElement>(null);
+  const tierDropdownRef = useRef<HTMLDivElement>(null);
+  const [tierMenuOpen, setTierMenuOpen] = useState(false);
   const [musicPreview, setMusicPreview] = useState<{
     loading: boolean;
     playing?: boolean;
@@ -155,7 +157,26 @@ export function InspectorPanel({ data, setData, selection, onSelect }: Inspector
 
   useEffect(() => {
     setMusicPreview({ loading: false });
+    setTierMenuOpen(false);
   }, [selection]);
+
+  useEffect(() => {
+    if (!tierMenuOpen) return;
+    const onClickOutside = (e: MouseEvent) => {
+      if (tierDropdownRef.current && !tierDropdownRef.current.contains(e.target as Node)) {
+        setTierMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setTierMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onClickOutside);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClickOutside);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [tierMenuOpen]);
 
   useEffect(() => {
     setStatusMsg(null);
@@ -1077,17 +1098,55 @@ export function InspectorPanel({ data, setData, selection, onSelect }: Inspector
               </Field>
             </div>
             <Field label="3D Medal Tier">
-              <select
-                className={INPUT_CLS}
-                value={achDraft.tier}
-                onChange={(e) => setAchDraft({ ...achDraft, tier: e.target.value })}
-              >
-                {TIER_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+              <div ref={tierDropdownRef} className="relative">
+                <button
+                  type="button"
+                  aria-haspopup="listbox"
+                  aria-expanded={tierMenuOpen}
+                  onClick={() => setTierMenuOpen((prev) => !prev)}
+                  className={`${INPUT_CLS} flex items-center justify-between gap-2 text-left cursor-pointer`}
+                >
+                  <span>
+                    {TIER_OPTIONS.find((o) => o.value === achDraft.tier)?.label ?? achDraft.tier}
+                  </span>
+                  <ChevronDown
+                    size={15}
+                    className={`text-[#52525B] shrink-0 transition-transform duration-200 ${
+                      tierMenuOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                {tierMenuOpen && (
+                  <div
+                    role="listbox"
+                    className="absolute left-0 right-0 top-[calc(100%+6px)] rounded-[20px] bg-white border border-black/10 p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.14)] z-50"
+                  >
+                    {TIER_OPTIONS.map((opt) => {
+                      const active = opt.value === achDraft.tier;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          role="option"
+                          aria-selected={active}
+                          onClick={() => {
+                            setAchDraft({ ...achDraft, tier: opt.value });
+                            setTierMenuOpen(false);
+                          }}
+                          className={`w-full px-3.5 py-2 rounded-xl text-[13px] font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                            active
+                              ? "bg-[#0A0A0B] text-white"
+                              : "text-[#3F3F46] hover:bg-[#F4F4F0] hover:text-[#0A0A0B]"
+                          }`}
+                        >
+                          <span>{opt.label}</span>
+                          {active && <Check size={14} />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
             </Field>
             <Field label="Story">
               <textarea

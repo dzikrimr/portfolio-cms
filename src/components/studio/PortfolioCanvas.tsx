@@ -253,11 +253,11 @@ export function PortfolioCanvas({
 
   return (
     <div
-      className={`transition-all duration-300 ${
-        isDark ? "bg-[#0A0A0B] text-[#F7F7F4] invert-[0.94] hue-rotate-180" : "bg-[#F7F7F4] text-[#0A0A0B]"
-      } ${
+      className={`transition-colors duration-300 ${
+        isDark ? "canvas-dark" : "canvas-light"
+      } bg-[var(--cv-canvas)] text-[var(--cv-ink)] ${
         isMobile
-          ? "w-[390px] mx-auto my-6 rounded-[40px] border border-black/15 shadow-[0_24px_70px_rgba(0,0,0,0.14)] overflow-hidden"
+          ? "w-[390px] mx-auto my-6 rounded-[40px] border border-[var(--cv-border-strong)] shadow-[0_24px_70px_rgba(0,0,0,0.18)] overflow-hidden"
           : "w-full min-h-full"
       }`}
     >
@@ -268,15 +268,22 @@ export function PortfolioCanvas({
           isMobile ? "justify-center px-5 pt-6 pb-3" : "justify-between px-8 xl:px-12 pt-7 pb-4"
         }`}
       >
-        {!isMobile && <BrandLogo size={32} surfaceColor="#F7F7F4" className="text-[#0A0A0B]" />}
+        {!isMobile && (
+          <BrandLogo
+            size={32}
+            surfaceColor={isDark ? "#0A0A0B" : "#F7F7F4"}
+            className="text-[var(--cv-ink)]"
+          />
+        )}
         <CanvaBox
           label="Dynamic Island · Music"
+          onDarkBg={isDark}
           selected={isSelected(selection, { type: "music" })}
           onClick={() => onSelect({ type: "music" })}
         >
           <div className="flex items-center gap-2.5">
             <div
-              className={`h-10 rounded-full bg-[#0A0A0B] text-white flex items-center justify-between shadow-md ${
+              className={`h-10 rounded-full bg-[#0A0A0B] text-white border border-white/12 flex items-center justify-between shadow-md ${
                 isMobile ? "w-[205px] px-4" : "w-[248px] px-5"
               }`}
             >
@@ -294,7 +301,7 @@ export function PortfolioCanvas({
                 ))}
               </div>
             </div>
-            <div className="w-10 h-10 rounded-full bg-[#0A0A0B] text-white flex flex-col items-center justify-center gap-1 shadow-md shrink-0">
+            <div className="w-10 h-10 rounded-full bg-[#0A0A0B] text-white border border-white/12 flex flex-col items-center justify-center gap-1 shadow-md shrink-0">
               <span className="w-3.5 h-[1.5px] bg-white rounded-full" />
               <span className="w-3.5 h-[1.5px] bg-white rounded-full" />
             </div>
@@ -310,6 +317,7 @@ export function PortfolioCanvas({
       >
         <CanvaBox
           label="Hero Identity"
+          onDarkBg={isDark}
           selected={isSelected(selection, { type: "hero" })}
           onClick={() => onSelect({ type: "hero" })}
         >
@@ -323,28 +331,28 @@ export function PortfolioCanvas({
                 style={{ fontFamily: "var(--font-display)" }}
                 className={`${
                   isMobile ? "text-[44px]" : "text-[56px] xl:text-[72px]"
-                } leading-[1.04] tracking-[-0.03em] text-[#0A0A0B]`}
+                } leading-[1.04] tracking-[-0.03em] text-[var(--cv-ink)]`}
               >
                 {fullName}
               </h1>
               <p
                 className={`mt-5 ${
                   isMobile ? "text-[15px]" : "text-[17px]"
-                } leading-[1.65] text-[#52525B] max-w-[540px]`}
+                } leading-[1.65] text-[var(--cv-ink-sec)] max-w-[540px]`}
               >
                 {settings.heroDescription ||
                   "Software engineer crafting reliable backend architectures, applied AI products, and mobile applications."}
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-3">
-                <span className="h-[46px] px-6 rounded-full bg-[#0A0A0B] text-white text-[14px] font-medium inline-flex items-center gap-2">
+                <span className="h-[46px] px-6 rounded-full bg-[var(--cv-inverted)] text-[var(--cv-ink-inv)] text-[14px] font-medium inline-flex items-center gap-2">
                   <span>Explore projects</span>
                   <ArrowUpRight size={15} />
                 </span>
-                <span className="h-[46px] px-6 rounded-full bg-white text-[#0A0A0B] border border-black/15 text-[14px] font-medium inline-flex items-center">
+                <span className="h-[46px] px-6 rounded-full bg-[var(--cv-card)] text-[var(--cv-ink)] border border-[var(--cv-border-strong)] text-[14px] font-medium inline-flex items-center">
                   Say hello
                 </span>
                 {hasCv && (
-                  <span className="h-[46px] px-4 rounded-full text-[#52525B] text-[14px] inline-flex items-center gap-1">
+                  <span className="h-[46px] px-4 rounded-full text-[var(--cv-ink-sec)] text-[14px] inline-flex items-center gap-1">
                     <span>Resume</span>
                     <ArrowUpRight size={15} />
                   </span>
@@ -408,7 +416,7 @@ export function PortfolioCanvas({
       >
         <h2
           style={{ fontFamily: "var(--font-display)" }}
-          className={`${isMobile ? "text-[32px]" : "text-[44px] xl:text-[50px]"} leading-[1.1] text-[#0A0A0B] mb-9`}
+          className={`${isMobile ? "text-[32px]" : "text-[44px] xl:text-[50px]"} leading-[1.1] text-[var(--cv-ink)] mb-9`}
         >
           Areas of expertise
         </h2>
@@ -421,6 +429,7 @@ export function PortfolioCanvas({
               <CanvaBox
                 key={skill.id}
                 label={`Expertise · ${skill.label}`}
+                onDarkBg={isDark}
                 selected={isSelected(selection, { type: "aboutSkill", id: skill.id })}
                 onClick={() => onSelect({ type: "aboutSkill", id: skill.id })}
               >
@@ -431,13 +440,15 @@ export function PortfolioCanvas({
                       : "rounded-full px-9 py-7 flex-row items-center gap-8"
                   } flex border ${
                     isInverted
-                      ? "bg-[#0A0A0B] text-white border-transparent shadow-[0_16px_40px_rgba(0,0,0,0.16)]"
-                      : "bg-white text-[#0A0A0B] border-black/8"
+                      ? "bg-[var(--cv-inverted)] text-[var(--cv-ink-inv)] border-transparent shadow-[0_16px_40px_rgba(0,0,0,0.16)]"
+                      : "bg-[var(--cv-card)] text-[var(--cv-ink)] border-[var(--cv-border)]"
                   }`}
                 >
                   <div
                     className={`w-12 h-12 rounded-full shrink-0 flex items-center justify-center ${
-                      isInverted ? "bg-[#F7F7F4] text-[#0A0A0B]" : "bg-[#F1F1EC] text-[#0A0A0B]"
+                      isInverted
+                        ? "bg-[var(--cv-canvas)] text-[var(--cv-ink)]"
+                        : "bg-[var(--cv-elevated)] text-[var(--cv-ink)]"
                     }`}
                   >
                     <Icon size={20} />
@@ -455,7 +466,7 @@ export function PortfolioCanvas({
                     </h3>
                     <p
                       className={`text-[14px] leading-[1.6] max-w-[520px] ${
-                        isInverted ? "text-white/70" : "text-[#52525B]"
+                        isInverted ? "text-[var(--cv-ink-inv-muted)]" : "text-[var(--cv-ink-sec)]"
                       }`}
                     >
                       {skill.description}
@@ -473,13 +484,13 @@ export function PortfolioCanvas({
         <div className={`mb-7 ${isMobile ? "px-5" : "px-8 xl:px-12"}`}>
           <h2
             style={{ fontFamily: "var(--font-display)" }}
-            className={`${isMobile ? "text-[32px]" : "text-[44px] xl:text-[50px]"} leading-[1.1] text-[#0A0A0B]`}
+            className={`${isMobile ? "text-[32px]" : "text-[44px] xl:text-[50px]"} leading-[1.1] text-[var(--cv-ink)]`}
           >
             Tech stack
           </h2>
         </div>
 
-        <div className="w-full bg-[#0A0A0B] border-y border-white/10 py-10 px-6 overflow-x-auto">
+        <div className="w-full bg-[#141418] border-y border-white/10 py-10 px-6 overflow-x-auto">
           <div className="flex items-center gap-5 w-max py-2">
             {techStacks.map((tech) => (
               <CanvaBox
@@ -518,12 +529,12 @@ export function PortfolioCanvas({
         >
           <h2
             style={{ fontFamily: "var(--font-display)" }}
-            className={`${isMobile ? "text-[32px]" : "text-[44px] xl:text-[50px]"} leading-[1.1] text-[#0A0A0B]`}
+            className={`${isMobile ? "text-[32px]" : "text-[44px] xl:text-[50px]"} leading-[1.1] text-[var(--cv-ink)]`}
           >
             Selected projects
           </h2>
           {!isMobile && (
-            <span className="text-[13px] text-[#71717A] pb-1.5">
+            <span className="text-[13px] text-[var(--cv-ink-muted)] pb-1.5">
               Scroll to explore all {projects.length} works
             </span>
           )}
@@ -553,6 +564,7 @@ export function PortfolioCanvas({
                   <CanvaBox
                     key={project.id}
                     label={`Project · ${project.title}`}
+                    onDarkBg={isDark}
                     selected={isSelected(selection, { type: "project", id: project.id })}
                     onClick={() => onSelect({ type: "project", id: project.id })}
                     className="shrink-0"
@@ -564,8 +576,8 @@ export function PortfolioCanvas({
                           : `${widthClass} min-h-[172px] rounded-[34px] p-5`
                       } flex items-center justify-between gap-5 border ${
                         isDarkCard
-                          ? "bg-[#0A0A0B] text-white border-transparent shadow-[0_12px_30px_rgba(0,0,0,0.16)]"
-                          : "bg-white text-[#0A0A0B] border-black/10"
+                          ? "bg-[var(--cv-inverted)] text-[var(--cv-ink-inv)] border-transparent shadow-[0_12px_30px_rgba(0,0,0,0.16)]"
+                          : "bg-[var(--cv-card)] text-[var(--cv-ink)] border-[var(--cv-border)]"
                       }`}
                     >
                       <div className="flex-1 min-w-0 flex flex-col justify-between gap-2.5">
@@ -578,7 +590,7 @@ export function PortfolioCanvas({
                           </h3>
                           <p
                             className={`mt-1.5 text-[13px] leading-[1.5] line-clamp-2 ${
-                              isDarkCard ? "text-white/70" : "text-[#52525B]"
+                              isDarkCard ? "text-[var(--cv-ink-inv-muted)]" : "text-[var(--cv-ink-sec)]"
                             }`}
                           >
                             {project.description}
@@ -590,7 +602,11 @@ export function PortfolioCanvas({
                               <span
                                 key={tag}
                                 className={`px-2.5 py-0.5 rounded-full text-[11px] ${
-                                  isDarkCard ? "bg-white/12 text-white" : "bg-[#F1F1EC] text-[#52525B]"
+                                  isDarkCard
+                                    ? isDark
+                                      ? "bg-black/10 text-[#0A0A0B]"
+                                      : "bg-white/12 text-white"
+                                    : "bg-[var(--cv-elevated)] text-[var(--cv-ink-sec)]"
                                 }`}
                               >
                                 {tag}
@@ -627,7 +643,7 @@ export function PortfolioCanvas({
             <div className="flex items-end justify-between gap-3">
               <h2
                 style={{ fontFamily: "var(--font-display)" }}
-                className={`${isMobile ? "text-[30px]" : "text-[40px]"} leading-[1.1] text-[#0A0A0B]`}
+                className={`${isMobile ? "text-[30px]" : "text-[40px]"} leading-[1.1] text-[var(--cv-ink)]`}
               >
                 Experience
               </h2>
@@ -639,7 +655,7 @@ export function PortfolioCanvas({
                       setReelIdx((prev) => (prev - 1 + experiences.length) % experiences.length)
                     }
                     aria-label="Previous experience"
-                    className="w-8 h-8 rounded-full bg-white border border-black/12 flex items-center justify-center hover:bg-[#0A0A0B] hover:text-white transition-colors cursor-pointer"
+                    className="w-8 h-8 rounded-full bg-[var(--cv-card)] text-[var(--cv-ink)] border border-[var(--cv-border-strong)] flex items-center justify-center hover:bg-[var(--cv-inverted)] hover:text-[var(--cv-ink-inv)] transition-colors cursor-pointer"
                   >
                     <ChevronUp size={15} />
                   </button>
@@ -647,7 +663,7 @@ export function PortfolioCanvas({
                     type="button"
                     onClick={() => setReelIdx((prev) => (prev + 1) % experiences.length)}
                     aria-label="Next experience"
-                    className="w-8 h-8 rounded-full bg-white border border-black/12 flex items-center justify-center hover:bg-[#0A0A0B] hover:text-white transition-colors cursor-pointer"
+                    className="w-8 h-8 rounded-full bg-[var(--cv-card)] text-[var(--cv-ink)] border border-[var(--cv-border-strong)] flex items-center justify-center hover:bg-[var(--cv-inverted)] hover:text-[var(--cv-ink-inv)] transition-colors cursor-pointer"
                   >
                     <ChevronDown size={15} />
                   </button>
@@ -665,18 +681,18 @@ export function PortfolioCanvas({
                       if (idx >= 0) setReelIdx(idx);
                       onSelect({ type: "experience", id: prevExp.id });
                     }}
-                    className="w-[92%] mx-auto block text-left px-5 py-3 rounded-[22px] bg-white/55 border border-black/6 opacity-55 hover:opacity-80 transition-opacity cursor-pointer"
+                    className="w-[92%] mx-auto block text-left px-5 py-3 rounded-[22px] bg-[var(--cv-card)] border border-[var(--cv-border)] opacity-50 hover:opacity-80 transition-opacity cursor-pointer"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span
                         style={{ fontFamily: "var(--font-display)" }}
-                        className="text-[16px] text-[#0A0A0B] truncate"
+                        className="text-[16px] text-[var(--cv-ink)] truncate"
                       >
                         {prevExp.title}
                       </span>
-                      <span className="text-[11px] text-[#71717A] shrink-0">Previous</span>
+                      <span className="text-[11px] text-[var(--cv-ink-muted)] shrink-0">Previous</span>
                     </div>
-                    <p className="text-[11px] text-[#71717A] truncate">
+                    <p className="text-[11px] text-[var(--cv-ink-muted)] truncate">
                       {prevExp.company} · {prevExp.year}
                     </p>
                   </button>
@@ -684,25 +700,26 @@ export function PortfolioCanvas({
 
                 <CanvaBox
                   label={`Experience · ${activeExp.year}`}
+                  onDarkBg={isDark}
                   selected={isSelected(selection, { type: "experience", id: activeExp.id })}
                   onClick={() => onSelect({ type: "experience", id: activeExp.id })}
                 >
-                  <div className="p-6 rounded-[28px] bg-white border border-black/10 shadow-[0_18px_44px_rgba(0,0,0,0.08)]">
+                  <div className="p-6 rounded-[28px] bg-[var(--cv-card)] border border-[var(--cv-border)] shadow-[0_18px_44px_rgba(0,0,0,0.08)]">
                     <h3
                       style={{ fontFamily: "var(--font-display)" }}
-                      className="text-[26px] leading-tight text-[#0A0A0B]"
+                      className="text-[26px] leading-tight text-[var(--cv-ink)]"
                     >
                       {activeExp.title}
                     </h3>
-                    <p className="mt-1 text-[13px] font-medium text-[#52525B]">
+                    <p className="mt-1 text-[13px] font-medium text-[var(--cv-ink-sec)]">
                       {activeExp.company} · {activeExp.location} · {activeExp.year}
                     </p>
-                    <p className="mt-3.5 text-[13.5px] leading-relaxed text-[#52525B] line-clamp-3">
+                    <p className="mt-3.5 text-[13.5px] leading-relaxed text-[var(--cv-ink-sec)] line-clamp-3">
                       {activeExp.description}
                     </p>
-                    <div className="mt-5 pt-4 border-t border-black/8 flex items-center justify-between">
-                      <span className="text-[12px] text-[#71717A]">Click to open role details and photos</span>
-                      <span className="w-9 h-9 rounded-full bg-[#0A0A0B] text-white flex items-center justify-center">
+                    <div className="mt-5 pt-4 border-t border-[var(--cv-border)] flex items-center justify-between">
+                      <span className="text-[12px] text-[var(--cv-ink-muted)]">Click to open role details and photos</span>
+                      <span className="w-9 h-9 rounded-full bg-[var(--cv-inverted)] text-[var(--cv-ink-inv)] flex items-center justify-center">
                         <ArrowUpRight size={15} />
                       </span>
                     </div>
@@ -717,18 +734,18 @@ export function PortfolioCanvas({
                       if (idx >= 0) setReelIdx(idx);
                       onSelect({ type: "experience", id: nextExp.id });
                     }}
-                    className="w-[92%] mx-auto block text-left px-5 py-3 rounded-[22px] bg-white/55 border border-black/6 opacity-55 hover:opacity-80 transition-opacity cursor-pointer"
+                    className="w-[92%] mx-auto block text-left px-5 py-3 rounded-[22px] bg-[var(--cv-card)] border border-[var(--cv-border)] opacity-50 hover:opacity-80 transition-opacity cursor-pointer"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span
                         style={{ fontFamily: "var(--font-display)" }}
-                        className="text-[16px] text-[#0A0A0B] truncate"
+                        className="text-[16px] text-[var(--cv-ink)] truncate"
                       >
                         {nextExp.title}
                       </span>
-                      <span className="text-[11px] text-[#71717A] shrink-0">Next</span>
+                      <span className="text-[11px] text-[var(--cv-ink-muted)] shrink-0">Next</span>
                     </div>
-                    <p className="text-[11px] text-[#71717A] truncate">
+                    <p className="text-[11px] text-[var(--cv-ink-muted)] truncate">
                       {nextExp.company} · {nextExp.year}
                     </p>
                   </button>
@@ -741,7 +758,7 @@ export function PortfolioCanvas({
           <div id="canvas-achievements" className={isMobile ? "space-y-4" : "col-span-6 space-y-5"}>
             <h2
               style={{ fontFamily: "var(--font-display)" }}
-              className={`${isMobile ? "text-[30px]" : "text-[40px]"} leading-[1.1] text-[#0A0A0B]`}
+              className={`${isMobile ? "text-[30px]" : "text-[40px]"} leading-[1.1] text-[var(--cv-ink)]`}
             >
               Achievements
             </h2>
@@ -755,6 +772,7 @@ export function PortfolioCanvas({
                   <CanvaBox
                     key={ach.id}
                     label={ach.rank}
+                    onDarkBg={isDark}
                     selected={isSelected(selection, { type: "achievement", id: ach.id })}
                     onClick={() => onSelect({ type: "achievement", id: ach.id })}
                     className="shrink-0"
@@ -842,20 +860,21 @@ export function PortfolioCanvas({
         <div className={isMobile ? "" : "max-w-[940px] mx-auto"}>
           <CanvaBox
             label="Contact & Socials"
+            onDarkBg={isDark}
             selected={isSelected(selection, { type: "contact" })}
             onClick={() => onSelect({ type: "contact" })}
           >
             <div
               className={`${
                 isMobile ? "rounded-[44px] p-3" : "rounded-[62px] p-4"
-              } bg-[#0A0A0B] shadow-[0_28px_80px_rgba(0,0,0,0.24)] border border-white/10`}
+              } bg-[var(--cv-iphone-bezel)] shadow-[0_28px_80px_rgba(0,0,0,0.28)] border border-white/10`}
             >
               <div
                 className={`relative ${
                   isMobile
                     ? "rounded-[34px] px-4 pt-14 pb-5"
                     : "rounded-[48px] pl-14 pr-8 py-9 min-h-[420px] flex items-center"
-                } bg-white text-[#0A0A0B] overflow-hidden`}
+                } bg-[var(--cv-iphone-screen)] text-[var(--cv-ink)] overflow-hidden`}
               >
                 {isMobile ? (
                   <div className="absolute top-3.5 left-1/2 -translate-x-1/2 w-[96px] h-[24px] rounded-full bg-[#0A0A0B]" />
@@ -878,27 +897,27 @@ export function PortfolioCanvas({
                     <div>
                       <h2
                         style={{ fontFamily: "var(--font-display)" }}
-                        className={`${isMobile ? "text-[32px]" : "text-[48px]"} leading-[1.05] text-[#0A0A0B]`}
+                        className={`${isMobile ? "text-[32px]" : "text-[48px]"} leading-[1.05] text-[var(--cv-ink)]`}
                       >
                         Say hello.
                       </h2>
                       {!isMobile && (
-                        <p className="mt-3 text-[14px] leading-relaxed text-[#52525B]">
+                        <p className="mt-3 text-[14px] leading-relaxed text-[var(--cv-ink-sec)]">
                           Open for engineering roles, freelance builds, or technical collaborations.
                         </p>
                       )}
                     </div>
-                    <span className="text-[14px] font-medium underline underline-offset-4 decoration-black/25">
+                    <span className="text-[14px] font-medium underline underline-offset-4 decoration-[var(--cv-border-strong)]">
                       {settings.emailUrl || "dzikrimurtadlo@gmail.com"}
                     </span>
                     <div className="flex items-center gap-2.5">
-                      <span className="w-10 h-10 rounded-full bg-[#F1F1EC] border border-black/8 flex items-center justify-center">
+                      <span className="w-10 h-10 rounded-full bg-[var(--cv-elevated)] border border-[var(--cv-border)] flex items-center justify-center">
                         <Globe size={17} />
                       </span>
-                      <span className="w-10 h-10 rounded-full bg-[#F1F1EC] border border-black/8 flex items-center justify-center">
+                      <span className="w-10 h-10 rounded-full bg-[var(--cv-elevated)] border border-[var(--cv-border)] flex items-center justify-center">
                         <Link2 size={17} />
                       </span>
-                      <span className="w-10 h-10 rounded-full bg-[#F1F1EC] border border-black/8 flex items-center justify-center">
+                      <span className="w-10 h-10 rounded-full bg-[var(--cv-elevated)] border border-[var(--cv-border)] flex items-center justify-center">
                         <Mail size={17} />
                       </span>
                     </div>
@@ -907,50 +926,50 @@ export function PortfolioCanvas({
                   <div
                     className={`${
                       isMobile ? "h-[300px]" : "col-span-7 h-[355px]"
-                    } rounded-[24px] bg-[#F7F7F4] border border-black/8 overflow-hidden flex flex-col text-left`}
+                    } rounded-[24px] bg-[var(--cv-canvas)] border border-[var(--cv-border)] overflow-hidden flex flex-col text-left`}
                   >
-                  <div className="px-4 py-3 bg-white border-b border-black/8 flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-[#F1F1EC] border border-black/8 flex items-center justify-center">
-                      <User size={16} />
+                    <div className="px-4 py-3 bg-[var(--cv-card)] border-b border-[var(--cv-border)] flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-full bg-[var(--cv-elevated)] border border-[var(--cv-border)] flex items-center justify-center">
+                        <User size={16} />
+                      </div>
+                      <div>
+                        <p className="text-[14px] font-semibold leading-tight">{fullName}</p>
+                        <p className="text-[11.5px] text-[var(--cv-ink-muted)] flex items-center gap-1.5 mt-0.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--cv-ink)]" />
+                          online
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-[14px] font-semibold leading-tight">{fullName}</p>
-                      <p className="text-[11.5px] text-[#71717A] flex items-center gap-1.5 mt-0.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#0A0A0B]" />
-                        online
-                      </p>
+                    <div className="flex-1 p-4">
+                      <div className="inline-block px-4 py-2.5 rounded-[18px] rounded-bl-[6px] bg-[var(--cv-card)] border border-[var(--cv-border)] text-[13.5px]">
+                        Halo, siapa nama anda?
+                        <div className="text-[10px] text-[var(--cv-ink-muted)] text-right mt-0.5">Now</div>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex-1 p-4">
-                    <div className="inline-block px-4 py-2.5 rounded-[18px] rounded-bl-[6px] bg-white border border-black/8 text-[13.5px]">
-                      Halo, siapa nama anda?
-                      <div className="text-[10px] text-[#71717A] text-right mt-0.5">Now</div>
-                    </div>
-                  </div>
-                  <div className="p-2.5 bg-white border-t border-black/8 flex items-center gap-2">
-                    <div className="flex-1 h-9 px-3.5 rounded-full bg-[#F7F7F4] border border-black/8 flex items-center text-[12.5px] text-[#71717A]">
-                      Ketik nama anda...
-                    </div>
-                    <div className="w-9 h-9 rounded-full bg-[#0A0A0B] text-white flex items-center justify-center shrink-0">
-                      <Send size={14} />
+                    <div className="p-2.5 bg-[var(--cv-card)] border-t border-[var(--cv-border)] flex items-center gap-2">
+                      <div className="flex-1 h-9 px-3.5 rounded-full bg-[var(--cv-canvas)] border border-[var(--cv-border)] flex items-center text-[12.5px] text-[var(--cv-ink-muted)]">
+                        Ketik nama anda...
+                      </div>
+                      <div className="w-9 h-9 rounded-full bg-[var(--cv-inverted)] text-[var(--cv-ink-inv)] flex items-center justify-center shrink-0">
+                        <Send size={14} />
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-        </CanvaBox>
+          </CanvaBox>
         </div>
       </section>
 
       {/* 8. LEGAL FOOTER */}
       <footer
         id="canvas-legal"
-        className={`scroll-mt-16 border-t border-black/8 flex flex-wrap items-center justify-between gap-3 ${
+        className={`scroll-mt-16 border-t border-[var(--cv-border)] flex flex-wrap items-center justify-between gap-3 ${
           isMobile ? "px-5 py-6" : "px-8 xl:px-12 py-8"
         }`}
       >
-        <span className="text-[12px] text-[#71717A]">
+        <span className="text-[12px] text-[var(--cv-ink-muted)]">
           © {new Date().getFullYear()} {fullName}
         </span>
         <div className="flex items-center gap-4">
@@ -964,10 +983,11 @@ export function PortfolioCanvas({
             <CanvaBox
               key={lp.slug}
               label={`Legal · ${lp.slug}`}
+              onDarkBg={isDark}
               selected={isSelected(selection, { type: "legal", slug: lp.slug })}
               onClick={() => onSelect({ type: "legal", slug: lp.slug })}
             >
-              <span className="px-2 py-0.5 text-[12px] text-[#52525B] hover:text-[#0A0A0B]">
+              <span className="px-2 py-0.5 text-[12px] text-[var(--cv-ink-sec)] hover:text-[var(--cv-ink)]">
                 {lp.title}
               </span>
             </CanvaBox>
