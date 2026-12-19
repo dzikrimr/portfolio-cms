@@ -46,11 +46,25 @@
   --color-ring: var(--ring);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: var(--font-shippori-mincho), Georgia, serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.studio-stage-grid {
+  background-color: #f3f3ef;
+  background-image: radial-gradient(rgba(11, 11, 13, 0.11) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.dark .studio-stage-grid {
+  background-color: #111114;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
 }
