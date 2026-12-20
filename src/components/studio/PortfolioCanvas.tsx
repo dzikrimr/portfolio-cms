@@ -257,7 +257,7 @@ export function PortfolioCanvas({
         isDark ? "canvas-dark" : "canvas-light"
       } bg-[var(--cv-canvas)] text-[var(--cv-ink)] ${
         isMobile
-          ? "w-[390px] mx-auto my-6 rounded-[40px] border border-[var(--cv-border-strong)] shadow-[0_24px_70px_rgba(0,0,0,0.18)] overflow-hidden"
+          ? "w-[390px] max-w-full shrink-0 mx-auto my-6 rounded-[40px] border border-[var(--cv-border-strong)] shadow-[0_24px_70px_rgba(0,0,0,0.18)] overflow-x-hidden"
           : "w-full min-h-full"
       }`}
     >
