@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
+import { getSession } from "@/lib/auth";
+import { sanitizeSvg } from "@/lib/sanitize-svg";
 import {
   siteSettings,
   heroStats,
@@ -25,6 +27,11 @@ import { PORTFOLIO_PATHS, revalidatePortfolio } from "@/lib/revalidate-portfolio
 
 type ActionResult<T = null> = { ok: true; data: T } | { ok: false; error: string };
 
+async function requireAdmin(): Promise<boolean> {
+  const session = await getSession();
+  return Boolean(session?.email);
+}
+
 async function syncAll() {
   revalidatePath("/dashboard");
   await revalidatePortfolio([PORTFOLIO_PATHS.home, PORTFOLIO_PATHS.privateRepo]);
@@ -34,19 +41,26 @@ async function syncAll() {
 export async function saveSiteSettingsAction(
   payload: Partial<Omit<SiteSettings, "id" | "updatedAt">>
 ): Promise<ActionResult<SiteSettings>> {
+  if (!(await requireAdmin())) return { ok: false, error: "Unauthorized" };
   try {
+    const safePayload = {
+      ...payload,
+      ...(typeof payload.musicVolume === "number"
+        ? { musicVolume: Math.min(100, Math.max(10, Math.round(payload.musicVolume))) }
+        : {}),
+    };
     const existing = await db.select().from(siteSettings).where(eq(siteSettings.id, 1)).limit(1);
     let saved: SiteSettings;
     if (existing.length === 0) {
       const [inserted] = await db
         .insert(siteSettings)
-        .values({ id: 1, ...payload, updatedAt: new Date() })
+        .values({ id: 1, ...safePayload, updatedAt: new Date() })
         .returning();
       saved = inserted;
     } else {
       const [updated] = await db
         .update(siteSettings)
-        .set({ ...payload, updatedAt: new Date() })
+        .set({ ...safePayload, updatedAt: new Date() })
         .where(eq(siteSettings.id, 1))
         .returning();
       saved = updated;
@@ -63,6 +77,7 @@ export async function saveHeroStatAction(
   id: number | null,
   payload: { val: string; label: string; description: string; sortOrder: number }
 ): Promise<ActionResult<HeroStat>> {
+  if (!(await requireAdmin())) return { ok: false, error: "Unauthorized" };
   try {
     let saved: HeroStat;
     if (id) {
@@ -84,6 +99,7 @@ export async function saveHeroStatAction(
 }
 
 export async function deleteHeroStatAction(id: number): Promise<ActionResult> {
+  if (!(await requireAdmin())) return { ok: false, error: "Unauthorized" };
   try {
     await db.delete(heroStats).where(eq(heroStats.id, id));
     await syncAll();
@@ -98,6 +114,7 @@ export async function saveAboutSkillAction(
   id: number | null,
   payload: { iconName: string; label: string; description: string; sortOrder: number }
 ): Promise<ActionResult<AboutSkill>> {
+  if (!(await requireAdmin())) return { ok: false, error: "Unauthorized" };
   try {
     let saved: AboutSkill;
     if (id) {
@@ -119,6 +136,7 @@ export async function saveAboutSkillAction(
 }
 
 export async function deleteAboutSkillAction(id: number): Promise<ActionResult> {
+  if (!(await requireAdmin())) return { ok: false, error: "Unauthorized" };
   try {
     await db.delete(aboutSkills).where(eq(aboutSkills.id, id));
     await syncAll();
@@ -133,17 +151,19 @@ export async function saveTechStackAction(
   id: number | null,
   payload: { name: string; logoSvg: string; sortOrder: number }
 ): Promise<ActionResult<TechStack>> {
+  if (!(await requireAdmin())) return { ok: false, error: "Unauthorized" };
   try {
+    const safePayload = { ...payload, logoSvg: sanitizeSvg(payload.logoSvg) };
     let saved: TechStack;
     if (id) {
       const [row] = await db
         .update(techStacks)
-        .set(payload)
+        .set(safePayload)
         .where(eq(techStacks.id, id))
         .returning();
       saved = row;
     } else {
-      const [row] = await db.insert(techStacks).values(payload).returning();
+      const [row] = await db.insert(techStacks).values(safePayload).returning();
       saved = row;
     }
     await syncAll();
@@ -154,6 +174,7 @@ export async function saveTechStackAction(
 }
 
 export async function deleteTechStackAction(id: number): Promise<ActionResult> {
+  if (!(await requireAdmin())) return { ok: false, error: "Unauthorized" };
   try {
     await db.delete(techStacks).where(eq(techStacks.id, id));
     await syncAll();
@@ -174,6 +195,7 @@ export async function saveProjectAction(
     link: string | null;
   }
 ): Promise<ActionResult<Project>> {
+  if (!(await requireAdmin())) return { ok: false, error: "Unauthorized" };
   try {
     let saved: Project;
     if (id) {
@@ -195,6 +217,7 @@ export async function saveProjectAction(
 }
 
 export async function deleteProjectAction(id: number): Promise<ActionResult> {
+  if (!(await requireAdmin())) return { ok: false, error: "Unauthorized" };
   try {
     await db.delete(projects).where(eq(projects.id, id));
     await syncAll();
@@ -219,6 +242,7 @@ export async function saveExperienceAction(
     skills: string[];
   }
 ): Promise<ActionResult<Experience>> {
+  if (!(await requireAdmin())) return { ok: false, error: "Unauthorized" };
   try {
     let saved: Experience;
     if (id) {
@@ -240,6 +264,7 @@ export async function saveExperienceAction(
 }
 
 export async function deleteExperienceAction(id: number): Promise<ActionResult> {
+  if (!(await requireAdmin())) return { ok: false, error: "Unauthorized" };
   try {
     await db.delete(experiences).where(eq(experiences.id, id));
     await syncAll();
@@ -262,6 +287,7 @@ export async function saveAchievementAction(
     tier: string;
   }
 ): Promise<ActionResult<Achievement>> {
+  if (!(await requireAdmin())) return { ok: false, error: "Unauthorized" };
   try {
     let saved: Achievement;
     if (id) {
@@ -283,6 +309,7 @@ export async function saveAchievementAction(
 }
 
 export async function deleteAchievementAction(id: number): Promise<ActionResult> {
+  if (!(await requireAdmin())) return { ok: false, error: "Unauthorized" };
   try {
     await db.delete(achievements).where(eq(achievements.id, id));
     await syncAll();
@@ -297,6 +324,7 @@ export async function saveLegalPageAction(
   slug: string,
   payload: { title: string; url: string }
 ): Promise<ActionResult<LegalPage>> {
+  if (!(await requireAdmin())) return { ok: false, error: "Unauthorized" };
   try {
     const existing = await db.select().from(legalPages).where(eq(legalPages.slug, slug)).limit(1);
     let saved: LegalPage;

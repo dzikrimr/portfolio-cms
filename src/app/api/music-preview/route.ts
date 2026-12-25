@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
+import { getSession } from "@/lib/auth";
 import { parseYouTubeMusicUrl } from "@/lib/youtube";
+
+const VALID_PLAYLIST_ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
 
 export interface PreviewTrack {
   videoId: string;
@@ -17,11 +20,16 @@ function decodeXml(str: string): string {
 }
 
 export async function GET(req: Request) {
+  const session = await getSession();
+  if (!session) {
+    return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+  }
+
   const { searchParams } = new URL(req.url);
   const rawUrl = searchParams.get("url") || "";
   const { playlistId, fallbackVideoId } = parseYouTubeMusicUrl(rawUrl);
 
-  if (!playlistId) {
+  if (!playlistId || !VALID_PLAYLIST_ID_RE.test(playlistId)) {
     return NextResponse.json(
       { ok: false, error: "Could not find a valid YouTube playlist ID (list=...) in that link." },
       { status: 400 }

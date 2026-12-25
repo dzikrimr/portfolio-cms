@@ -13,7 +13,7 @@ export async function middleware(request: NextRequest) {
   }
 
   try {
-    await jwtVerify(token, getSecretKey());
+    await jwtVerify(token, getSecretKey(), { algorithms: ['HS256'] });
     return NextResponse.next();
   } catch {
     return NextResponse.redirect(new URL('/login', request.url));

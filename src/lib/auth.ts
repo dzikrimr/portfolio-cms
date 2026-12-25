@@ -52,7 +52,9 @@ export const getSession = async () => {
   if (!token) return null;
 
   try {
-    const { payload } = await jwtVerify(token, getSecretKey());
+    const { payload } = await jwtVerify(token, getSecretKey(), {
+      algorithms: ['HS256'],
+    });
     return payload as { email: string };
   } catch {
     return null;

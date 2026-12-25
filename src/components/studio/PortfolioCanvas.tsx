@@ -20,6 +20,7 @@ import {
   User,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { sanitizeSvg } from "@/lib/sanitize-svg";
 import type { SelectionTarget, StudioData } from "./types";
 
 interface PortfolioCanvasProps {
@@ -505,7 +506,7 @@ export function PortfolioCanvas({
                   {tech.logoSvg ? (
                     <span
                       className="w-6 h-6 flex items-center justify-center text-[#0A0A0B] [&_svg]:w-6 [&_svg]:h-6"
-                      dangerouslySetInnerHTML={{ __html: tech.logoSvg }}
+                      dangerouslySetInnerHTML={{ __html: sanitizeSvg(tech.logoSvg) }}
                     />
                   ) : (
                     <span className="w-2.5 h-2.5 rounded-full bg-[#0A0A0B]" />
