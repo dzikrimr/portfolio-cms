@@ -1,7 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Check, ChevronDown, LoaderCircle, Play, Plus, Square, Trash2 } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  Check,
+  ChevronDown,
+  LoaderCircle,
+  Play,
+  Plus,
+  Square,
+  Trash2,
+} from "lucide-react";
 import { parseYouTubeMusicUrl } from "@/lib/youtube";
 import { ImageInput } from "@/components/ui/ImageInput";
 import { ImageListInput } from "@/components/ui/ImageListInput";
@@ -9,8 +21,10 @@ import {
   saveSiteSettingsAction,
   saveAboutSkillAction,
   deleteAboutSkillAction,
+  reorderAboutSkillsAction,
   saveTechStackAction,
   deleteTechStackAction,
+  reorderTechStacksAction,
   saveProjectAction,
   deleteProjectAction,
   saveExperienceAction,
@@ -108,7 +122,7 @@ export function InspectorPanel({ data, setData, selection, onSelect }: Inspector
   const [projectDraft, setProjectDraft] = useState({
     title: "",
     description: "",
-    imagesText: "",
+    images: [] as string[],
     tagsText: "",
     link: "",
   });
@@ -211,11 +225,11 @@ export function InspectorPanel({ data, setData, selection, onSelect }: Inspector
           ? {
               title: item.title,
               description: item.description,
-              imagesText: (item.images ?? []).join("\n"),
+              images: item.images ?? [],
               tagsText: item.tags.join(", "),
               link: item.link ?? "",
             }
-          : { title: "", description: "", imagesText: "", tagsText: "", link: "" }
+          : { title: "", description: "", images: [], tagsText: "", link: "" }
       );
     } else if (selection.type === "experience") {
       const item =
@@ -649,7 +663,7 @@ export function InspectorPanel({ data, setData, selection, onSelect }: Inspector
                 name="portraitImage"
                 value={heroDraft.portraitImage}
                 onValueChange={(url) => updateHeroField("portraitImage", url)}
-                className="!rounded-2xl !bg-[#F7F7F4] !text-[#0A0A0B] !border-black/10 !py-2.5"
+                maxWidth={960}
               />
             </Field>
             <ActionBar isPending={isPending} saveLabel="Save Hero" />
@@ -702,16 +716,55 @@ export function InspectorPanel({ data, setData, selection, onSelect }: Inspector
                 required
               />
             </Field>
-            <Field label="Order">
-              <input
-                type="number"
-                className={INPUT_CLS}
-                value={String(skillDraft.sortOrder)}
-                onChange={(e) =>
-                  setSkillDraft({ ...skillDraft, sortOrder: Number(e.target.value) || 0 })
-                }
-              />
-            </Field>
+            {selection.id !== "new" && (() => {
+              const idx = data.aboutSkills.findIndex((s) => s.id === selection.id);
+              if (idx < 0) return null;
+              const moveSkill = (dir: -1 | 1) => {
+                const targetIdx = idx + dir;
+                if (targetIdx < 0 || targetIdx >= data.aboutSkills.length) return;
+                const next = [...data.aboutSkills];
+                [next[idx], next[targetIdx]] = [next[targetIdx], next[idx]];
+                const normalized = next.map((s, i) => ({ ...s, sortOrder: i }));
+                setData((p) => ({ ...p, aboutSkills: normalized }));
+                setSkillDraft((prev) => ({ ...prev, sortOrder: targetIdx }));
+                startTransition(async () => {
+                  const res = await reorderAboutSkillsAction(normalized.map((s) => s.id));
+                  if (res.ok) flash("ok", "Reordered");
+                  else flash("err", res.error);
+                });
+              };
+              return (
+                <Field label="Position">
+                  <div className="p-3 rounded-2xl bg-[#F4F4F0] border border-black/8 flex items-center justify-between">
+                    <span className="text-[13px] font-bold text-[#0A0A0B] pl-1">
+                      Item {idx + 1} of {data.aboutSkills.length}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={isPending || idx === 0}
+                        onClick={() => moveSkill(-1)}
+                        aria-label="Move up"
+                        title="Move up"
+                        className="w-8 h-8 rounded-full bg-white border border-black/10 text-[#0A0A0B] hover:bg-[#0A0A0B] hover:text-white flex items-center justify-center transition-colors disabled:opacity-35 cursor-pointer"
+                      >
+                        <ArrowUp size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isPending || idx === data.aboutSkills.length - 1}
+                        onClick={() => moveSkill(1)}
+                        aria-label="Move down"
+                        title="Move down"
+                        className="w-8 h-8 rounded-full bg-white border border-black/10 text-[#0A0A0B] hover:bg-[#0A0A0B] hover:text-white flex items-center justify-center transition-colors disabled:opacity-35 cursor-pointer"
+                      >
+                        <ArrowDown size={14} />
+                      </button>
+                    </div>
+                  </div>
+                </Field>
+              );
+            })()}
             <ActionBar
               isPending={isPending}
               saveLabel="Save Expertise"
@@ -775,16 +828,55 @@ export function InspectorPanel({ data, setData, selection, onSelect }: Inspector
                 placeholder="<svg ...>...</svg>"
               />
             </Field>
-            <Field label="Order">
-              <input
-                type="number"
-                className={INPUT_CLS}
-                value={String(techDraft.sortOrder)}
-                onChange={(e) =>
-                  setTechDraft({ ...techDraft, sortOrder: Number(e.target.value) || 0 })
-                }
-              />
-            </Field>
+            {selection.id !== "new" && (() => {
+              const idx = data.techStacks.findIndex((t) => t.id === selection.id);
+              if (idx < 0) return null;
+              const moveTech = (dir: -1 | 1) => {
+                const targetIdx = idx + dir;
+                if (targetIdx < 0 || targetIdx >= data.techStacks.length) return;
+                const next = [...data.techStacks];
+                [next[idx], next[targetIdx]] = [next[targetIdx], next[idx]];
+                const normalized = next.map((t, i) => ({ ...t, sortOrder: i }));
+                setData((p) => ({ ...p, techStacks: normalized }));
+                setTechDraft((prev) => ({ ...prev, sortOrder: targetIdx }));
+                startTransition(async () => {
+                  const res = await reorderTechStacksAction(normalized.map((t) => t.id));
+                  if (res.ok) flash("ok", "Reordered");
+                  else flash("err", res.error);
+                });
+              };
+              return (
+                <Field label="Position">
+                  <div className="p-3 rounded-2xl bg-[#F4F4F0] border border-black/8 flex items-center justify-between">
+                    <span className="text-[13px] font-bold text-[#0A0A0B] pl-1">
+                      Item {idx + 1} of {data.techStacks.length}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={isPending || idx === 0}
+                        onClick={() => moveTech(-1)}
+                        aria-label="Move left"
+                        title="Move left"
+                        className="w-8 h-8 rounded-full bg-white border border-black/10 text-[#0A0A0B] hover:bg-[#0A0A0B] hover:text-white flex items-center justify-center transition-colors disabled:opacity-35 cursor-pointer"
+                      >
+                        <ArrowLeft size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isPending || idx === data.techStacks.length - 1}
+                        onClick={() => moveTech(1)}
+                        aria-label="Move right"
+                        title="Move right"
+                        className="w-8 h-8 rounded-full bg-white border border-black/10 text-[#0A0A0B] hover:bg-[#0A0A0B] hover:text-white flex items-center justify-center transition-colors disabled:opacity-35 cursor-pointer"
+                      >
+                        <ArrowRight size={14} />
+                      </button>
+                    </div>
+                  </div>
+                </Field>
+              );
+            })()}
             <ActionBar
               isPending={isPending}
               saveLabel="Save Tech"
@@ -821,14 +913,10 @@ export function InspectorPanel({ data, setData, selection, onSelect }: Inspector
                   .split(",")
                   .map((t) => t.trim())
                   .filter(Boolean);
-                const images = projectDraft.imagesText
-                  .split("\n")
-                  .map((u) => u.trim())
-                  .filter(Boolean);
                 const res = await saveProjectAction(id, {
                   title: projectDraft.title,
                   description: projectDraft.description,
-                  images,
+                  images: projectDraft.images,
                   tags,
                   link: projectDraft.link.trim() || null,
                 });
@@ -878,13 +966,11 @@ export function InspectorPanel({ data, setData, selection, onSelect }: Inspector
                 placeholder="https://..."
               />
             </Field>
-            <Field label="Screenshots" hint="One URL per line">
+            <Field label="Screenshots">
               <ImageListInput
                 name="images"
-                rows={3}
-                value={projectDraft.imagesText}
-                onValueChange={(val) => setProjectDraft({ ...projectDraft, imagesText: val })}
-                className="!rounded-2xl !bg-[#F7F7F4] !text-[#0A0A0B] !border-black/10 !py-2.5"
+                value={projectDraft.images}
+                onValueChange={(imgs) => setProjectDraft({ ...projectDraft, images: imgs })}
               />
             </Field>
             <ActionBar
@@ -1014,7 +1100,6 @@ export function InspectorPanel({ data, setData, selection, onSelect }: Inspector
                 name="expImage"
                 value={expDraft.image}
                 onValueChange={(url) => setExpDraft({ ...expDraft, image: url })}
-                className="!rounded-2xl !bg-[#F7F7F4] !text-[#0A0A0B] !border-black/10 !py-2.5"
               />
             </Field>
             <ActionBar
@@ -1162,7 +1247,6 @@ export function InspectorPanel({ data, setData, selection, onSelect }: Inspector
                 name="achImage"
                 value={achDraft.image}
                 onValueChange={(url) => setAchDraft({ ...achDraft, image: url })}
-                className="!rounded-2xl !bg-[#F7F7F4] !text-[#0A0A0B] !border-black/10 !py-2.5"
               />
             </Field>
             <ActionBar

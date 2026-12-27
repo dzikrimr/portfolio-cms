@@ -146,6 +146,21 @@ export async function deleteAboutSkillAction(id: number): Promise<ActionResult> 
   }
 }
 
+export async function reorderAboutSkillsAction(orderedIds: number[]): Promise<ActionResult> {
+  if (!(await requireAdmin())) return { ok: false, error: "Unauthorized" };
+  try {
+    await Promise.all(
+      orderedIds.map((id, idx) =>
+        db.update(aboutSkills).set({ sortOrder: idx }).where(eq(aboutSkills.id, id))
+      )
+    );
+    await syncAll();
+    return { ok: true, data: null };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Failed to reorder expertise" };
+  }
+}
+
 // 4. Tech Stacks
 export async function saveTechStackAction(
   id: number | null,
@@ -181,6 +196,21 @@ export async function deleteTechStackAction(id: number): Promise<ActionResult> {
     return { ok: true, data: null };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "Failed to delete tech stack" };
+  }
+}
+
+export async function reorderTechStacksAction(orderedIds: number[]): Promise<ActionResult> {
+  if (!(await requireAdmin())) return { ok: false, error: "Unauthorized" };
+  try {
+    await Promise.all(
+      orderedIds.map((id, idx) =>
+        db.update(techStacks).set({ sortOrder: idx }).where(eq(techStacks.id, id))
+      )
+    );
+    await syncAll();
+    return { ok: true, data: null };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Failed to reorder tech stack" };
   }
 }
 
